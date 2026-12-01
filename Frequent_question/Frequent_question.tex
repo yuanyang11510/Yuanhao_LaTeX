@@ -1,0 +1,225 @@
+\documentclass{article}
+\usepackage{tablefootnote}
+\usepackage{booktabs}
+\usepackage{longtable} % 一般longtable需要编译三次才能打印完毕
+\usepackage{multirow}
+\usepackage{ctex}
+\usepackage{gb4e}
+\usepackage{fontspec}
+\newcommand{\ipa}[1]{{\fontspec{CharisSIL}#1}} % 定义国际音标字体
+\usepackage[colorlinks = true,linkcolor=blue,anchorcolor=blue,citecolor=blue,urlcolor=red]{hyperref}
+
+
+
+\begin{document}
+% 一、行间注释应用字体、嵌套例句
+\begin{exe}
+    \let\eachwordone=\bf % 第一行（明月出天山）应用粗体
+    \let\eachwordtwo=\ipa % 第二行（中古汉语音标）应用新定义命令\ipa
+    \let\eachwordthree=\textit % 第三行（英语逐次翻译）应用斜体
+    \ex{Middle Chinese}
+    \glll 明 月 出 天 山\\
+    mjaeŋ ŋjwot tɕʰwit tʰen ʂɛn\\
+    bright moon go.out sky mountain\\
+    \glt \textit{``From Heaven's Peak the moon rises bright'' (from 许渊冲)}
+  \end{exe}
+% "\let\eachwordone=..."这一命令可以将注释部分的第一/二/三行（分别对应\eachwordone、\eachwordtwo、\eachwordthree）文字设定为指定的字体，"="后的命令可以不带论元，如"\bf"，也可以带一个论元，如"\textit"，也可以是自定义的带一个论元的命令，如此处的"\ipa"，这一命令如果放在导言区，则效果应用于全局，如果放在正文环境中，则效果应用于局部
+
+% 嵌套例句
+\begin{exe}
+    \ex
+    \begin{xlist}
+        \ex 
+        \gll
+        A B C\\
+        a b c\\
+        \glt abcde
+  
+        \ex 
+        \gll
+        A B C\\
+        a b c\\
+        \glt abcde
+    \end{xlist}
+  \end{exe}
+
+% 二、浮动体环境、表格中的脚注、交叉引用
+% 不使用浮动体（float）环境
+这张表格会被插入
+\begin{tabular}{l|l|l}
+    \toprule
+    A&B&C\\
+    \midrule
+    D&E&F\\
+    \bottomrule
+\end{tabular}
+文字中。
+
+\bigskip
+\bigskip
+\bigskip
+
+% 不使用浮动体环境的表格内的脚注
+\begin{tabular}{c|c|c}
+    \toprule
+    A&B&C\footnotemark\\
+    \midrule
+    A&B&C\\
+    \bottomrule
+\end{tabular}
+\footnotetext{这是一个表格里的脚注（没有浮动体环境）。}
+% 不在浮动体环境里的表格的脚注可以使用"\footnotemark"命令搭配"\footnotetext{text}"命令的方法设置，但不能直接使用"\footnote{}"命令设置
+
+\bigskip
+\bigskip
+\bigskip
+
+% 使用浮动体环境，常用的是table环境（用于表格）和figure环境（用于图片）
+这张表格\ref{table} % 交叉引用，\ref命令对应\label命令
+\begin{table}[htbp]
+    \centering % 居中
+    \caption{这是一张表格}\label{table} % \caption命令必须在浮动体环境中使用，否则编译会报错
+    \begin{tabular}{c|c|c}
+        \toprule
+        A&B&C\tablefootnote{这是一个表格里的脚注（有浮动体环境）。}\\ % \tablefootnote命令只有在浮动体环境中使用，脚注才会显示，否则编译虽然不会报错，但是脚注不会显示
+        \midrule
+        D&E&F\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+不会被插入文字中。
+% 可选参数h、t、b、p分别代表“插入此处”（here）、“插入页面顶部”（top）、“插入页面底部”（bottom）、“允许为浮动体单独开一页”（page），一般将其排列为"htbp"，表示插入位置的优先顺序，如果不输入，则默认值为"tbp"
+
+% 三、合并表格行
+% 不添加表格中水平线
+\begin{table}
+    \centering
+    \caption{这是第二张表格}
+    \begin{tabular}{c|c|c}
+        \toprule
+        表头&表头&表头\\
+        \midrule
+        A&B&\multirow{3}*{C}\\ % "*"符号表示合并多行后这一列的宽度根据该列内容自动调整
+        \multirow{2}*{D}&E&\\
+        &H&\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}
+    \centering
+    \caption{这是第三张表格}
+    \begin{tabular}{c|c|c}
+        \toprule
+        表头&表头&表头\\
+        \midrule
+        A&B&\multirow{3}{50pt}{C}\\ % 也可以将"*"替换成{指定列宽}
+        \multirow{2}*{D}&E&\\
+        &H&\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% 不添加表格中水平线
+\begin{table}
+    \centering
+    \caption{这是第四张表格}
+    \begin{tabular}{c|c|c}
+        \toprule
+        表头&表头&表头\\
+        \midrule
+        A&B&\multirow{3}*{C}\\
+        \midrule
+        \multirow{2}*{D}&E&\\
+        \midrule
+        &H&\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+% 合并行的时候最好不要在表格当中添加水平线（\hline、\midrule），否则会导致垂直对齐效果出错
+
+% 如果非要添加水平线而又不影响对齐效果，可以使用\cline命令
+\begin{table}
+    \centering
+    \caption{这是第五张表格}
+    \begin{tabular}{c|c|c}
+        \toprule
+        表头&表头&表头\\
+        \midrule
+        A&B&\multirow{3}*{C}\\
+        \cline{1-2}
+        \multirow{2}*{D}&E&\\
+        \cline{2-2}
+        &H&\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+% 但这样处理的表格美观性会受影响，事实上，一般不会在表格当中添加水平线
+
+% 四、长表格
+\begin{longtable}{cll}
+    \caption{首页表格名称}\\ % 注意"\\"符号不能省略
+    \toprule
+    首页表头&首页表头&首页表头\\
+    \midrule
+    \endfirsthead % 定义首页表头（如果首页表头与其它页不同的话）
+    
+    \caption[]{续表名称}\\ % 同样的，注意"\\"符号不能省略 
+    % longtable环境重定义了"\caption[]{}"命令，原命令中的可选参数表示在表格目录中显示的标题，如果留空，则表格目录中的对应标题会留白，但是该目录项不会消失，新定义后的命令如果将可选参数留空，可以不将该表格项加入表格目录，这一用法通常应用于首页之后的各页表格标题（因为只有首页的表格标题才需要加入目录）
+    \midrule
+    次页表头&次页表头&次页表头\\
+    \midrule
+    \endhead % 定义首页之后的各页表头
+
+    \midrule
+    \endfoot % 定义末页之前的各页表尾
+
+    \bottomrule
+    \endlastfoot % 定义末页表尾（如果末页表尾和其它页不同的话）
+    % 以上定义各页表头、表尾的命令不是必须的，即使不定义也能完成编译
+
+    % 表体开始
+    p & pɵ & 土拨鼠 \\
+    ph & phɵ & 单只 \\
+    b & bi & 屎 \\
+    nb & nbi & 楼层上的土层 \\
+    m & mi & 眼睛 \\
+    v & vɵ & 糌粑\\
+    t & ti & 芝麻 \\
+    th & thi & 图章 \\
+    d & di & 铁锅 \\
+    nd & ndi & 思考(N) \\
+    n & ni & 脑髓 \\
+    l & li & 月\\
+    ʦ & ʦɵ & 鹿;牦牛毛\\
+    ʦh & ʦhɵ & 量\\
+    ʣ & tɤ-ʣɵ & 辣或伤口刺痛\\
+    nʣ & nʣɵ & 凿子 \\
+    s & sɵ & 清楚(V)\\
+    z & zɵ & 花椒\\
+    tʂ & tʂy & 温度 \\
+    tʂh & tʂhy & 氆氇 \\
+    dʐ & dʐo & 故事 \\ 
+    ndʐ & ndʐo & 公牦牛 \\
+    ʂ & ʂɤ & 裂缝 \\
+    ʐ & ʐɵ & 舌头\\
+    ʨ & ʨi & 一 \\
+    ʨh & ʨhɵ & 跳神(N)\\
+    ʥ & ʥɵ & 赌博\\
+    nʥ & nʥɵ & 酵母\\
+    ȵ & ȵi & 二  \\
+    ɕ & ɕi & 容得下(V)\\
+    ʑ & ʑi & 猪\\
+    k & ki & 年、年纪 \\
+    kh & khi & 兄弟（同性）\\
+    ɡ & ɡi & 装谷物的柜子 \\
+    nɡ & nɡi & 污垢与角质结合物\\
+    ŋ & ŋi & 我=\textsc{erg}\\
+    x & xi & 要:\textsc{3}\\
+    ɣ & ɣi & 马 \\
+    j & jɵ & 帐篷\\
+    w & wɵ & 栓牛绳\\
+    ʔ & ʔɵ & 语气词 \\
+\end{longtable}
+
+\end{document}
